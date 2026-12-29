@@ -19,6 +19,7 @@ An independently maintained learning and lab workspace by **ScaryNet**, created 
 | Exercise | Focus | Status |
 |---|---|---|
 | [Local Service Exposure Assessment](lab/README.md) | Loopback-only TCP service inventory, approved-baseline comparison, evidence, and remediation verification | Available for review |
+| [HTTP Security Configuration Assessment](labs/http-security-configuration/README.md) | Loopback-only HTTP headers, cookie attributes, and advertised methods | Under review |
 
 The exercises are intentionally non-linear; this repository is not a sequential course. See [the lab index](labs/README.md) for the current inventory.
 
@@ -28,11 +29,11 @@ The exercises are intentionally non-linear; this repository is not a sequential 
 |---|---|---|
 | Lab setup | Local lab architecture, prerequisites, and environment configuration | Initial lab available |
 | Reconnaissance | Controlled discovery and attack-surface observation exercises | Planned |
-| Enumeration | Service and configuration analysis inside the lab | First local-service exercise available |
+| Enumeration | Service and configuration analysis inside the lab | Initial local-service and HTTP exercises available |
 | Scenarios | Documented, reproducible Red Team exercises | Planned |
-| Evidence | Sanitized sample evidence and integrity workflows | Initial JSON evidence workflow available |
-| Analysis | Findings, validation, impact, and technical reasoning | Initial exercise available |
-| Remediation | Defensive fixes and verification steps | Initial exercise available |
+| Evidence | Sanitized sample evidence and integrity workflows | Initial JSON evidence workflows available |
+| Analysis | Findings, validation, impact, and technical reasoning | Initial exercises available |
+| Remediation | Defensive fixes and verification steps | Initial exercises available |
 | Reports | Clear technical reports and case studies | Planned |
 
 **Status accuracy:** A roadmap label is not a claim that an area is complete. An exercise is available only when its documentation, required files, and validation are present.

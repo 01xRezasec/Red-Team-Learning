@@ -2,71 +2,71 @@
 
 **Think. Build. Secure.**
 
-A practical cybersecurity and Red Team learning workspace by **ScaryNet**, created and maintained by **Reza Mahmoudi**. This repository is intended to make experiments, lab notes, troubleshooting, and security methodology easy to follow and verify.
+An independently maintained learning and lab workspace by **ScaryNet**, created by **Reza Mahmoudi**. Its purpose is to turn authorized security experiments into clear, reproducible exercises with evidence, analysis, and defensive takeaways.
 
-> **Scope:** Use the material only in systems and environments you own or have explicit permission to assess. Do not use lab procedures against public or third-party systems.
+> **Authorization boundary:** Use this material only in systems and environments you own or have explicit permission to assess. Do not apply lab procedures to public or third-party systems.
 
 ## Start here
 
-If you are new to this repository:
+1. Read the scope and safety boundary before attempting any exercise.
+2. Check the repository folders and the status of each exercise.
+3. Reproduce only documented steps inside an authorized lab.
+4. Record observations and sanitized evidence.
+5. Review limitations, remediation, and cleanup instructions.
 
-1. Read the project scope and safety notes below.
-2. Browse the available folders and exercises.
-3. Follow each exercise from prerequisites to verification.
-4. Review the observations, limitations, and remediation notes before repeating it.
+## What belongs in this workspace
 
-## Project areas
-
-| Area | What belongs here | Status |
+| Area | Expected material | Status |
 |---|---|---|
 | Lab setup | Local lab architecture, prerequisites, and environment configuration | Planned / in progress |
 | Reconnaissance | Controlled discovery and attack-surface observation exercises | Planned |
-| Enumeration | Service and configuration analysis in the lab | Planned |
+| Enumeration | Service and configuration analysis inside the lab | Planned |
 | Scenarios | Documented, reproducible Red Team exercises | Planned |
 | Evidence | Sanitized sample evidence and integrity workflows | Planned |
 | Analysis | Findings, validation, impact, and technical reasoning | Planned |
 | Remediation | Defensive fixes and verification steps | Planned |
 | Reports | Clear technical reports and case studies | Planned |
 
-The table describes the intended organization. It does not claim that every area or exercise is already implemented.
+**Status accuracy:** These labels describe the intended roadmap. They do not claim that every area or exercise is already implemented. An exercise should be treated as available only when its own documentation and required files are present.
 
-## Related ScaryNet work
-
-- **GitHub profile and all public repositories:** https://github.com/01xRezasec
-- **ScaryNet website:** https://01xrezasec.github.io/
-- **Linux Security Auditor:** https://github.com/01xRezasec/linux-security-auditor
-
-Other tools and lab components will be linked here after their repositories and documentation are ready for public use.
-
-## How exercises should be documented
+## Exercise quality standard
 
 Each published exercise should include, where relevant:
 
-- Objective and authorized scope
+- Objective and explicit authorized scope
 - Lab topology and prerequisites
 - Exact setup and execution steps
 - Expected observations and sample output
-- Evidence collected and how it is validated
-- Findings, impact, and remediation
+- Evidence collection and validation method
+- Findings, impact, and defensive remediation
 - Known limitations and cleanup instructions
+
+A short, verifiable exercise is more useful than an undocumented collection of commands.
+
+## Contributing
+
+Contributions should improve reproducibility, safety, clarity, or defensive value. Before proposing a new exercise, describe its objective, required lab environment, authorization boundary, evidence plan, and cleanup method. Do not submit secrets, live credentials, private keys, access tokens, personal information, or unredacted third-party data.
 
 ## Evidence and privacy
 
-Do not commit credentials, private keys, access tokens, personal information, real customer data, or unredacted evidence from third-party systems. Use synthetic or sanitized lab data. Keep sensitive raw evidence outside this public repository.
+Use synthetic or sanitized lab data. Keep sensitive raw evidence outside this public repository. Never commit credentials, private keys, access tokens, personal information, real customer data, or unredacted evidence from third-party systems.
 
-## Quality principles
+## Related ScaryNet projects
 
-ScaryNet projects prioritize reproducibility, explicit scope, meaningful tests, secure defaults, clear error handling, and honest documentation of limitations. A feature is not considered complete merely because its happy path works.
+- [ScaryNet GitHub profile](https://github.com/01xRezasec)
+- [ScaryNet website](https://01xrezasec.github.io/)
+- [Linux Security Auditor](https://github.com/01xRezasec/linux-security-auditor) — a separate read-only SSH configuration assessment tool.
+
+Each project has its own purpose, documentation, and development lifecycle; this repository is not a combined toolkit.
 
 ## Maintainer and contact
 
-**ScaryNet**  
-Created and maintained by **Reza Mahmoudi**.
+**ScaryNet** — created and maintained by **Reza Mahmoudi**.
 
-- GitHub profile: https://github.com/01xRezasec
-- Website: https://01xrezasec.github.io/
+- GitHub: <https://github.com/01xRezasec>
+- Website: <https://01xrezasec.github.io/>
 - Email: scarynet3@gmail.com
 
 ## License
 
-A license will be added when the repository's distributable content and licensing scope are finalized.
+A license will be added when the repository's distributable content and licensing scope are finalized. Until then, no open-source reuse permission is granted by this README.

@@ -20,6 +20,7 @@ An independently maintained learning and lab workspace by **ScaryNet**, created 
 |---|---|---|
 | [Local Service Exposure Assessment](lab/README.md) | Loopback-only TCP service inventory, approved-baseline comparison, evidence, and remediation verification | Available for review |
 | [HTTP Security Configuration Assessment](labs/http-security-configuration/README.md) | Loopback-only HTTP headers, cookie attributes, and advertised methods | Under review |
+| [DNS Security Assessment](labs/dns-security-assessment/README.md) | Bounded single-domain DNS records, SPF/DMARC posture, explicit DKIM selectors, and CAA | Under review |
 
 The exercises are intentionally non-linear; this repository is not a sequential course. See [the lab index](labs/README.md) for the current inventory.
 
@@ -29,7 +30,7 @@ The exercises are intentionally non-linear; this repository is not a sequential 
 |---|---|---|
 | Lab setup | Local lab architecture, prerequisites, and environment configuration | Initial lab available |
 | Reconnaissance | Controlled discovery and attack-surface observation exercises | Planned |
-| Enumeration | Service and configuration analysis inside the lab | Initial local-service and HTTP exercises available |
+| Enumeration | Service, HTTP, and DNS configuration analysis within explicit scope | Initial exercises available |
 | Scenarios | Documented, reproducible Red Team exercises | Planned |
 | Evidence | Sanitized sample evidence and integrity workflows | Initial JSON evidence workflows available |
 | Analysis | Findings, validation, impact, and technical reasoning | Initial exercises available |

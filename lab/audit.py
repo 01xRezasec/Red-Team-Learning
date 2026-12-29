@@ -28,8 +28,10 @@ def probe_http(host: str, port: int, timeout: float = 0.5) -> dict[str, object]:
     """Connect only to loopback and make a bounded HTTP HEAD request."""
     if host != ALLOWED_HOST:
         raise ValueError(f"target must be exactly {ALLOWED_HOST}; remote targets are prohibited")
-    if not 1 <= port <= 65535:
-        raise ValueError("port must be in the range 1..65535")
+    if not isinstance(port, int) or isinstance(port, bool) or not 1 <= port <= 65535:
+        raise ValueError("port must be an integer in the range 1..65535")
+    if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not 0.1 <= timeout <= 5:
+        raise ValueError("timeout must be between 0.1 and 5 seconds")
     try:
         with socket.create_connection((ALLOWED_HOST, port), timeout=timeout) as conn:
             conn.settimeout(timeout)

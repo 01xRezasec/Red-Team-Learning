@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import dns.flags
+import dns.rcode
 import dns.resolver
 
 RECORD_TYPES = ("A", "AAAA", "CNAME", "MX", "NS", "SOA", "TXT", "CAA")
@@ -58,6 +59,20 @@ def _txt(record) -> str:
     return b"".join(record.strings).decode("utf-8", errors="replace")
 
 
+def _has_servfail_response(exc: Exception) -> bool:
+    """Return true only when dnspython exposes an actual SERVFAIL response."""
+    for item in getattr(exc, "kwargs", {}).get("errors", []):
+        if isinstance(item, tuple) and item:
+            response = item[-1]
+            if response is not None and hasattr(response, "rcode"):
+                try:
+                    if response.rcode() == dns.rcode.SERVFAIL:
+                        return True
+                except (AttributeError, ValueError):
+                    pass
+    return False
+
+
 def collect_records(domain: str, timeout: float = DEFAULT_TIMEOUT,
                     nameserver: str | None = None,
                     selectors: list[str] | None = None) -> tuple[dict[str, list[str]], dict]:
@@ -84,8 +99,12 @@ def collect_records(domain: str, timeout: float = DEFAULT_TIMEOUT,
     for selector in selectors:
         names[f"DKIM:{selector}"] = f"{selector}._domainkey.{domain}"
 
+    domain_status = "unknown"
+    query_count = 0
     for kind, qname in names.items():
         rrtype = "TXT" if kind == "DMARC" or kind.startswith("DKIM:") else kind
+        is_apex_query = qname == domain
+        query_count += 1
         try:
             answer = resolver.resolve(qname, rrtype, search=False, raise_on_no_answer=False)
             values = []
@@ -100,16 +119,40 @@ def collect_records(domain: str, timeout: float = DEFAULT_TIMEOUT,
             queries[kind] = values
             if answer.response is not None:
                 dnssec_signals.append(bool(answer.response.flags & dns.flags.AD))
-        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+                if is_apex_query and answer.response.rcode() == dns.rcode.NOERROR:
+                    domain_status = "exists"
+            if is_apex_query and answer.rrset is None:
+                queries[f"_status:{kind}"] = ["NOANSWER"]
+        except dns.resolver.NXDOMAIN:
             queries[kind] = []
-        except (dns.resolver.NoNameservers, dns.resolver.LifetimeTimeout, dns.exception.Timeout) as exc:
+            queries[f"_status:{kind}"] = ["NXDOMAIN"]
+            if is_apex_query:
+                domain_status = "not_found"
+                break
+        except dns.resolver.NoAnswer:
             queries[kind] = []
-            queries[f"_error:{kind}"] = [type(exc).__name__]
+            queries[f"_status:{kind}"] = ["NOANSWER"]
+            if is_apex_query:
+                domain_status = "exists"
+        except dns.resolver.NoNameservers as exc:
+            queries[kind] = []
+            error_kind = "SERVFAIL" if _has_servfail_response(exc) else "NO_NAMESERVERS"
+            queries[f"_error:{kind}"] = [error_kind]
+            if is_apex_query:
+                domain_status = "indeterminate"
+                break
+        except (dns.resolver.LifetimeTimeout, dns.exception.Timeout):
+            queries[kind] = []
+            queries[f"_error:{kind}"] = ["TIMEOUT"]
+            if is_apex_query:
+                domain_status = "indeterminate"
+                break
     meta = {
         "resolver": nameserver or "system-configured",
         "dnssec_ad_observed": any(dnssec_signals) if dnssec_signals else None,
         "dnssec_note": "AD is a resolver-provided signal, not independent DNSSEC validation by this tool.",
-        "query_count": len(names),
+        "query_count": query_count,
+        "domain_status": domain_status,
     }
     return queries, meta
 
@@ -117,10 +160,35 @@ def collect_records(domain: str, timeout: float = DEFAULT_TIMEOUT,
 def analyze_records(domain: str, records: dict[str, list[str]], metadata: dict | None = None) -> dict:
     domain = normalize_domain(domain)
     findings = []
+    domain_status = (metadata or {}).get("domain_status", "exists")
+    assessment_status = "completed"
+    if domain_status == "not_found":
+        assessment_status = "domain_not_found"
+    elif domain_status == "indeterminate":
+        assessment_status = "dns_error"
 
     def add(check, severity, title, evidence, remediation):
         findings.append({"check": check, "severity": severity, "title": title,
                          "evidence": evidence, "remediation": remediation})
+
+    if assessment_status != "completed":
+        return {
+            "schema_version": "1.0",
+            "tool": "ScaryNet DNS Security Configuration Assessment",
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "scope": {"domain": domain, "mode": "single-domain DNS record assessment"},
+            "assessment_status": assessment_status,
+            "metadata": metadata or {},
+            "records": {},
+            "findings": [],
+            "summary": {"finding_count": 0, "severity_counts": {
+                level: 0 for level in ("critical", "high", "medium", "low", "info")
+            }},
+            "limitations": [
+                "Security posture checks are skipped when the domain does not exist or DNS resolution is indeterminate.",
+                "DNS errors are not evidence that SPF, DMARC, or CAA records are missing."
+            ]
+        }
 
     spf = [v for v in records.get("TXT", []) if v.lower().startswith("v=spf1")]
     if not spf:
@@ -195,6 +263,7 @@ def analyze_records(domain: str, records: dict[str, list[str]], metadata: dict |
         "tool": "ScaryNet DNS Security Configuration Assessment",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "scope": {"domain": domain, "mode": "single-domain DNS record assessment"},
+        "assessment_status": assessment_status,
         "metadata": metadata or {},
         "records": records,
         "findings": findings,

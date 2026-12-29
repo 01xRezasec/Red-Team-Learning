@@ -25,27 +25,55 @@ def validate_ports(ports: Iterable[int]) -> list[int]:
 
 
 def probe_http(host: str, port: int, timeout: float = 0.5) -> dict[str, object]:
-    """Connect only to loopback and make a bounded HTTP HEAD request."""
+    """Observe TCP reachability first, then make a bounded HTTP HEAD probe."""
     if host != ALLOWED_HOST:
         raise ValueError(f"target must be exactly {ALLOWED_HOST}; remote targets are prohibited")
     if not isinstance(port, int) or isinstance(port, bool) or not 1 <= port <= 65535:
         raise ValueError("port must be an integer in the range 1..65535")
     if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not 0.1 <= timeout <= 5:
         raise ValueError("timeout must be between 0.1 and 5 seconds")
+
     try:
-        with socket.create_connection((ALLOWED_HOST, port), timeout=timeout) as conn:
-            conn.settimeout(timeout)
+        conn = socket.create_connection((ALLOWED_HOST, port), timeout=timeout)
+    except OSError:
+        return {
+            "port": port,
+            "state": "closed_or_unresponsive",
+            "protocol": None,
+            "probe_status": "connection_failed",
+            "http_status_line": None,
+            "server_header": None,
+        }
+
+    # A successful TCP handshake is evidence of an open TCP port. Failures
+    # after this point must not downgrade that observation to "closed".
+    with conn:
+        conn.settimeout(timeout)
+        try:
             conn.sendall(b"HEAD / HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n")
             response = conn.recv(4096)
-        first_line = response.split(b"\r\n", 1)[0].decode("ascii", errors="replace")
-        headers = response.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]
-        server_header = next((line.split(b":", 1)[1].strip().decode("latin-1", errors="replace")
-                              for line in headers if line.lower().startswith(b"server:")), None)
-        return {"port": port, "state": "open", "protocol": "http" if first_line.startswith("HTTP/") else "unknown",
-                "http_status_line": first_line or None, "server_header": server_header}
-    except (ConnectionRefusedError, TimeoutError, socket.timeout, OSError):
-        return {"port": port, "state": "closed_or_unresponsive", "protocol": None,
-                "http_status_line": None, "server_header": None}
+        except OSError:
+            response = b""
+
+    first_line = response.split(b"\r\n", 1)[0].decode("ascii", errors="replace")
+    headers = response.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]
+    server_header = next(
+        (
+            line.split(b":", 1)[1].strip().decode("latin-1", errors="replace")
+            for line in headers
+            if line.lower().startswith(b"server:")
+        ),
+        None,
+    )
+    is_http = first_line.startswith("HTTP/")
+    return {
+        "port": port,
+        "state": "open",
+        "protocol": "http" if is_http else "unknown",
+        "probe_status": "http_response" if is_http else "no_http_response",
+        "http_status_line": first_line or None,
+        "server_header": server_header,
+    }
 
 
 def audit(host: str, ports: Iterable[int], expected_ports: Iterable[int] = EXPECTED_PORTS,
@@ -73,7 +101,8 @@ def audit(host: str, ports: Iterable[int], expected_ports: Iterable[int] = EXPEC
         "limitations": [
             "Only the explicitly supplied TCP ports were checked.",
             "A successful HTTP HEAD response is a protocol hint, not a complete service fingerprint.",
-            "Closed and unresponsive ports are not distinguished.",
+            "A TCP-open service that does not return HTTP is reported as open with an unknown protocol.",
+            "Closed and unresponsive ports are grouped together when a TCP connection cannot be established.",
             "This result does not assess vulnerabilities, authentication, TLS, or external reachability.",
         ],
     }

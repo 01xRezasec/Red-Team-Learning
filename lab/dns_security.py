@@ -121,7 +121,7 @@ def collect_records(domain: str, timeout: float = DEFAULT_TIMEOUT,
                 dnssec_signals.append(bool(answer.response.flags & dns.flags.AD))
                 if is_apex_query and answer.response.rcode() == dns.rcode.NOERROR:
                     domain_status = "exists"
-            if is_apex_query and answer.rrset is None:
+            if answer.rrset is None:
                 queries[f"_status:{kind}"] = ["NOANSWER"]
         except dns.resolver.NXDOMAIN:
             queries[kind] = []

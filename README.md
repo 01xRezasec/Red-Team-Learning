@@ -2,7 +2,7 @@
 
 **Think. Build. Secure.**
 
-A practical cybersecurity and Red Team learning workspace by ScaryNet. This repository is intended to make experiments, lab notes, troubleshooting, and security methodology easy to follow and verify.
+A practical cybersecurity and Red Team learning workspace by **ScaryNet**, created and maintained by **Reza Mahmoudi**. This repository is intended to make experiments, lab notes, troubleshooting, and security methodology easy to follow and verify.
 
 > **Scope:** Use the material only in systems and environments you own or have explicit permission to assess. Do not use lab procedures against public or third-party systems.
 
@@ -32,6 +32,7 @@ The table describes the intended organization. It does not claim that every area
 
 ## Related ScaryNet work
 
+- **GitHub profile and all public repositories:** https://github.com/01xRezasec
 - **ScaryNet website:** https://01xrezasec.github.io/
 - **Linux Security Auditor:** https://github.com/01xRezasec/linux-security-auditor
 
@@ -56,6 +57,15 @@ Do not commit credentials, private keys, access tokens, personal information, re
 ## Quality principles
 
 ScaryNet projects prioritize reproducibility, explicit scope, meaningful tests, secure defaults, clear error handling, and honest documentation of limitations. A feature is not considered complete merely because its happy path works.
+
+## Maintainer and contact
+
+**ScaryNet**  
+Created and maintained by **Reza Mahmoudi**.
+
+- GitHub profile: https://github.com/01xRezasec
+- Website: https://01xrezasec.github.io/
+- Email: scarynet3@gmail.com
 
 ## License
 

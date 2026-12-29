@@ -56,3 +56,8 @@ def test_invalid_port_sets_are_rejected(ports):
 def test_probe_rejects_non_loopback_target():
     with pytest.raises(ValueError, match="remote targets are prohibited"):
         probe_http("198.51.100.10", 8080)
+
+
+def test_probe_rejects_unbounded_timeout(http_service):
+    with pytest.raises(ValueError, match="timeout must be between"):
+        probe_http(ALLOWED_HOST, http_service, timeout=60)

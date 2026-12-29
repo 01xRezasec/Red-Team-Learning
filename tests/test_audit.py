@@ -1,5 +1,6 @@
+import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Thread
+from threading import Event, Thread
 
 import pytest
 
@@ -29,11 +30,46 @@ def http_service():
         thread.join(timeout=2)
 
 
+@pytest.fixture
+def tcp_only_service():
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind((ALLOWED_HOST, 0))
+    listener.listen(1)
+    release = Event()
+
+    def accept_without_http():
+        try:
+            conn, _ = listener.accept()
+            with conn:
+                release.wait(timeout=2)
+        except OSError:
+            pass
+
+    thread = Thread(target=accept_without_http, daemon=True)
+    thread.start()
+    try:
+        yield listener.getsockname()[1]
+    finally:
+        release.set()
+        listener.close()
+        thread.join(timeout=2)
+
+
 def test_probe_identifies_loopback_http_service(http_service):
     result = probe_http(ALLOWED_HOST, http_service)
     assert result["state"] == "open"
     assert result["protocol"] == "http"
+    assert result["probe_status"] == "http_response"
     assert result["http_status_line"].startswith("HTTP/")
+
+
+def test_tcp_open_service_without_http_response_remains_open(tcp_only_service):
+    result = probe_http(ALLOWED_HOST, tcp_only_service, timeout=0.1)
+    assert result["state"] == "open"
+    assert result["protocol"] == "unknown"
+    assert result["probe_status"] == "no_http_response"
+    assert result["http_status_line"] is None
 
 
 def test_audit_marks_unapproved_open_port_unexpected(http_service):

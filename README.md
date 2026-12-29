@@ -14,20 +14,28 @@ An independently maintained learning and lab workspace by **ScaryNet**, created 
 4. Record observations and sanitized evidence.
 5. Review limitations, remediation, and cleanup instructions.
 
-## What belongs in this workspace
+## Available practical exercises
+
+| Exercise | Focus | Status |
+|---|---|---|
+| [Local Service Exposure Assessment](lab/README.md) | Loopback-only TCP service inventory, approved-baseline comparison, evidence, and remediation verification | Available for review |
+
+The exercises are intentionally non-linear; this repository is not a sequential course. See [the lab index](labs/README.md) for the current inventory.
+
+## Roadmap
 
 | Area | Expected material | Status |
 |---|---|---|
-| Lab setup | Local lab architecture, prerequisites, and environment configuration | Planned / in progress |
+| Lab setup | Local lab architecture, prerequisites, and environment configuration | Initial lab available |
 | Reconnaissance | Controlled discovery and attack-surface observation exercises | Planned |
-| Enumeration | Service and configuration analysis inside the lab | Planned |
+| Enumeration | Service and configuration analysis inside the lab | First local-service exercise available |
 | Scenarios | Documented, reproducible Red Team exercises | Planned |
-| Evidence | Sanitized sample evidence and integrity workflows | Planned |
-| Analysis | Findings, validation, impact, and technical reasoning | Planned |
-| Remediation | Defensive fixes and verification steps | Planned |
+| Evidence | Sanitized sample evidence and integrity workflows | Initial JSON evidence workflow available |
+| Analysis | Findings, validation, impact, and technical reasoning | Initial exercise available |
+| Remediation | Defensive fixes and verification steps | Initial exercise available |
 | Reports | Clear technical reports and case studies | Planned |
 
-**Status accuracy:** These labels describe the intended roadmap. They do not claim that every area or exercise is already implemented. An exercise should be treated as available only when its own documentation and required files are present.
+**Status accuracy:** A roadmap label is not a claim that an area is complete. An exercise is available only when its documentation, required files, and validation are present.
 
 ## Exercise quality standard
 

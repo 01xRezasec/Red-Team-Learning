@@ -71,3 +71,31 @@ def test_report_does_not_collect_generic_txt_verification_tokens():
         "CAA": [], "NS": ["ns1.example", "ns2.example"]
     })
     assert "google-site-verification" not in repr(report)
+
+
+
+@pytest.mark.parametrize(
+    ("domain_status", "expected_status"),
+    [("not_found", "domain_not_found"), ("indeterminate", "dns_error")],
+)
+def test_dns_resolution_failure_skips_security_findings(domain_status, expected_status):
+    report = analyze_records(
+        "nonexistent.invalid",
+        {"TXT": [], "DMARC": [], "CAA": [], "NS": []},
+        {"domain_status": domain_status},
+    )
+    assert report["assessment_status"] == expected_status
+    assert report["findings"] == []
+    assert report["summary"]["finding_count"] == 0
+
+
+def test_successful_domain_assessment_is_marked_completed():
+    report = analyze_records(
+        "example.com",
+        {"TXT": [], "DMARC": [], "CAA": [], "NS": []},
+        {"domain_status": "exists"},
+    )
+    assert report["assessment_status"] == "completed"
+    assert {item["check"] for item in report["findings"]} >= {
+        "spf:missing", "dmarc:missing", "caa:missing"
+    }

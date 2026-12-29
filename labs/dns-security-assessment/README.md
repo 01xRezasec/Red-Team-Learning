@@ -56,6 +56,10 @@ The resolver option accepts an IP address only. Query timeout is bounded from 0.
 
 Generic TXT values are excluded from the report to avoid publishing domain-verification tokens. SPF and DMARC records are retained because their policy content is the subject of the assessment.
 
+## DNS response handling
+
+The tool distinguishes an absent record (NOANSWER/NODATA) from a nonexistent name (NXDOMAIN) and resolver failures (SERVFAIL, other nameserver errors, and TIMEOUT). If the explicitly supplied apex domain returns NXDOMAIN, the assessment stops and reports `assessment_status: domain_not_found` with no SPF/DMARC/CAA findings. If the apex lookup fails due to a resolver error or timeout, it reports `assessment_status: dns_error` and skips posture findings. These states must not be interpreted as missing security records.
+
 ## Interpretation notes
 
 - Multiple SPF records are a strong configuration error because receivers may return PermError.

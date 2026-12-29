@@ -8,7 +8,7 @@ from lab.dns_security import analyze_records, normalize_domain, normalize_select
 def test_domain_normalization_and_validation():
     assert normalize_domain("Example.COM.") == "example.com"
     assert normalize_domain("bücher.example") == "xn--bcher-kva.example"
-    for value in ("", "https://example.com", "example.com/path", "-bad.example", "bad..example"):
+    for value in ("", "https://example.com", "example.com/path", "-bad.example", "bad..example", "192.0.2.10"):
         with pytest.raises(ValueError):
             normalize_domain(value)
 

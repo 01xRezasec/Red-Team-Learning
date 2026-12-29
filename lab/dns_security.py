@@ -5,6 +5,7 @@ import argparse
 import json
 import re
 import sys
+import ipaddress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -28,6 +29,12 @@ def normalize_domain(value: str) -> str:
         normalized = value.encode("idna").decode("ascii").lower()
     except UnicodeError as exc:
         raise ValueError("domain name is not valid IDNA") from exc
+    try:
+        ipaddress.ip_address(normalized)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("provide a DNS domain name, not an IP address")
     labels = normalized.split(".")
     if any(not label or len(label) > 63 or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", label) for label in labels):
         raise ValueError("domain name contains an invalid label")
